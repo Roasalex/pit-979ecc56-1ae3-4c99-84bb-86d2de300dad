@@ -26,8 +26,10 @@ for m in base.en small; do
   [ -f "bin/whisper.cpp/models/ggml-$m.bin" ] || bash bin/whisper.cpp/models/download-ggml-model.sh "$m"
 done
 
-say "Python packages for the skill's measuring scripts"
-python3 -c "import numpy, PIL" 2>/dev/null || python3 -m pip install --user numpy pillow
+say "Python packages for the skill's measuring scripts and the motion-fx cut-out (scripts/fx_prepare.py)"
+python3 -c "import numpy, PIL, cv2, onnxruntime" 2>/dev/null || python3 -m pip install --user numpy pillow opencv-python-headless onnxruntime
+mkdir -p bin/models
+[ -f bin/models/modnet.onnx ] || curl -fL -o bin/models/modnet.onnx https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx
 
 say "Browser for capturing web figures (scripts/capture-hairline.mjs)"
 npx playwright install chromium

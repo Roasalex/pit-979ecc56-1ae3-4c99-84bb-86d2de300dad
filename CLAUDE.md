@@ -48,6 +48,13 @@ node scripts/transcribe.mjs public/recordings/<video>.mp4
   Removing anything after transcription means re-transcribing (the skill: never re-transcribe an
   unchanged file; this file *has* changed).
 
+## Motion effects on a face-to-camera clip
+
+The creator's effect prompts (`prompts/motion-effect-prompts.md`, PROMPT 0-12) run through the `motion-fx` skill
+(`.claude/skills/motion-fx/SKILL.md`): `scripts/fx_prepare.py` sets the clip up (cut-out, head track, words), effects are
+in `src/shared/fx/`. For those edits their rules apply on top of the ones below: show every on-screen word and number
+and wait for a yes before each render, nothing in the bottom 20% or top 10%, say how long each render took.
+
 ## Rules
 
 - A brand sheet marked **draft** isn't approved: show its sample frames and get a yes before using it in an edit.

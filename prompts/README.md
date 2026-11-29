@@ -30,3 +30,4 @@ reading.
 | `3d-testimonials.md` | website, video | 2026-11-23 | **Real reviews only** (demo reviews are invented; FTC 2024 rule). Use fixed `testimonials-wall.tsx`; video `ReviewWall` |
 | `energy-meter.md` | video, portal | 2026-11-23 | **Never paste its CSS** (replaces the site's theme). Use `.fixed` (pasted one shows a stale number); video `SegmentMeter` |
 | `system-map-flowchart.md` | video | 2026-11-26 | One animated 9-box flowchart + virtual camera, voice-over only; gold/red/green palette is this video's own (not the Elevate red brand) |
+| `motion-effect-prompts.md` | video | 2026-11-29 | 13 effect prompts for talking-head clips (setup, big word behind head, captions, punch-in, glass count card, checklist, receipt, old/new, stamp, freeze name tag, end card, whole reel, fix-it). Built as `src/shared/fx/` + skill `motion-fx`. **Their rules win for clips**: approval list before every render, nothing in the bottom 20% |

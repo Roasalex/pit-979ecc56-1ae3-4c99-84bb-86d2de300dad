@@ -19,6 +19,7 @@ import { ElevateAd4, END as ELEVATE_AD4_END } from "./elevate-ad4/ElevateAd4";
 import { SystemMap, SYSTEM_MAP_END } from "./system-map/SystemMap";
 import { SystemMapDay2, DAY2_END, DAY2_FAST_END } from "./system-map-day2/SystemMapDay2";
 import { SystemMapDay3, DAY3_FAST_END, DAY3_FASTER_END } from "./system-map-day3/SystemMapDay3";
+import { FxEffect, FxReel, FxTest, fxEffectMeta, fxReelMeta, fxTestMeta } from "./fx-demo/FxReel";
 import { SystemMapDay4, DAY4_FAST_END, DAY4_FASTER_END } from "./system-map-day4/SystemMapDay4";
 
 export const RemotionRoot: React.FC = () => {
@@ -51,6 +52,15 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SystemMapDay3Faster" component={SystemMapDay3} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY3_FASTER_END} fps={30} width={1080} height={1920} />
       <Composition id="SystemMapDay4Fast" component={SystemMapDay4} defaultProps={{ speed: "fast" as const }} durationInFrames={DAY4_FAST_END} fps={30} width={1080} height={1920} />
       <Composition id="SystemMapDay4Faster" component={SystemMapDay4} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY4_FASTER_END} fps={30} width={1080} height={1920} />
+      {/* Motion effect prompts (prompts/motion-effect-prompts.md) on a clip prepared by scripts/fx_prepare.py. Defaults: the
+          stand-in test clip and the example values typed in the creator's doc; real edits pass their own props. */}
+      <Composition id="FxTest" component={FxTest} calculateMetadata={fxTestMeta} defaultProps={{ name: "test" }} durationInFrames={90} fps={30} width={1080} height={1920} />
+      <Composition id="FxReel" component={FxReel} calculateMetadata={fxReelMeta} durationInFrames={240} fps={30} width={1080} height={1920}
+        defaultProps={{ name: "test", hook: { text: "EMPTY CALENDAR?", at: { frame: 0 }, seconds: 2.5 }, bigWords: ["price"], punch: ["week", "good"],
+          card: { to: 30, label: "PAID JOBS IN 45 DAYS", kicker: "ONE SHOP WE WORK WITH", at: { phrase: "owners tell me" }, seconds: 2.4 },
+          end: { line1: "FREE IN-HOME ESTIMATE", line2: "TAP BELOW", seconds: 2 } }} />
+      <Composition id="FxEffect" component={FxEffect} calculateMetadata={fxEffectMeta} durationInFrames={240} fps={30} width={1080} height={1920}
+        defaultProps={{ name: "test", effect: "bigword" as const, text: "EMPTY CALENDAR?", at: { frame: 0 }, seconds: 2.5 }} />
     </>
   );
 };

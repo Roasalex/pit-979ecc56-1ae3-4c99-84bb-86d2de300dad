@@ -19,6 +19,7 @@ import { ElevateAd4, END as ELEVATE_AD4_END } from "./elevate-ad4/ElevateAd4";
 import { SystemMap, SYSTEM_MAP_END } from "./system-map/SystemMap";
 import { SystemMapDay2, DAY2_END, DAY2_FAST_END } from "./system-map-day2/SystemMapDay2";
 import { SystemMapDay3, DAY3_END, DAY3_FAST_END, DAY3_FASTER_END } from "./system-map-day3/SystemMapDay3";
+import { SystemMapDay4, DAY4_END, DAY4_FAST_END, DAY4_FASTER_END } from "./system-map-day4/SystemMapDay4";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -49,6 +50,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SystemMapDay3" component={SystemMapDay3} durationInFrames={DAY3_END} fps={30} width={1080} height={1920} />
       <Composition id="SystemMapDay3Fast" component={SystemMapDay3} defaultProps={{ speed: "fast" as const }} durationInFrames={DAY3_FAST_END} fps={30} width={1080} height={1920} />
       <Composition id="SystemMapDay3Faster" component={SystemMapDay3} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY3_FASTER_END} fps={30} width={1080} height={1920} />
+      <Composition id="SystemMapDay4" component={SystemMapDay4} durationInFrames={DAY4_END} fps={30} width={1080} height={1920} />
+      <Composition id="SystemMapDay4Fast" component={SystemMapDay4} defaultProps={{ speed: "fast" as const }} durationInFrames={DAY4_FAST_END} fps={30} width={1080} height={1920} />
+      <Composition id="SystemMapDay4Faster" component={SystemMapDay4} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY4_FASTER_END} fps={30} width={1080} height={1920} />
     </>
   );
 };

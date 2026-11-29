@@ -237,7 +237,7 @@ const World: React.FC = () => {
   );
 };
 
-const Tag: React.FC<{ x: number; y: number; at: number; children: React.ReactNode }> = ({ x, y, at: t, children }) => {
+export const Tag: React.FC<{ x: number; y: number; at: number; children: React.ReactNode }> = ({ x, y, at: t, children }) => {
   const s = useIn(t, 11);
   if (useCurrentFrame() < t) return null;
   return (

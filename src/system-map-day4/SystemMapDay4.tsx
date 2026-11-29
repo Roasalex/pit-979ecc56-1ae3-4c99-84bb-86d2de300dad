@@ -2,44 +2,27 @@
 // customers -> show the price, the wrong ones leave, the right ones turn gold -> box 1 with CITY and PRICE -> only gold
 // passes to the form -> the first box decides everything after it. Same map, palette and camera as Days 1-3.
 // Speeds: the trimmed voice, 1.12x and 1.2x. Every cue hangs off a word index; all three transcripts have 109 words.
-import React, { createContext, useContext } from "react";
+import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { EL_FONT } from "../../brand/elevate/theme";
-import { Arrow, B, BOXES, BoxCard, C, LeadsButton, MAP_CY, arrowPath, clamp, ramp, sketch, useIn } from "../system-map/SystemMap";
-import { WORDS_FAST, WORDS_FASTER, WORDS_NORMAL, type W } from "./words";
+import { Arrow, arrowPath, B, BoxCard, BOXES, C, clamp, MAP_CY, ramp, sketch, Tag, useIn } from "../system-map/SystemMap";
+import { camAt, Captions, EndCard, Headline, LoopArrow, makeT, MapFrame, TimeCtx, useT, type Cam, type T } from "../system-map/kit";
+import { WORDS_FAST, WORDS_FASTER, WORDS_NORMAL } from "./words";
 
-const FPS = 30;
-const f = (ms: number) => Math.round((ms / 1000) * FPS);
-type T = { at: (i: number) => number; words: W[]; end: number };
-const makeT = (words: W[]): T => {
-  const by = new Map(words.map((w) => [w.i, w]));
-  return { at: (i: number) => f(by.get(i)!.startMs), words, end: f(words[words.length - 1].endMs) + 75 };
-};
 type Speed = "normal" | "fast" | "faster";
 const TS: Record<Speed, T> = { normal: makeT(WORDS_NORMAL), fast: makeT(WORDS_FAST), faster: makeT(WORDS_FASTER) };
 const AUDIO: Record<Speed, string> = { normal: "recordings/system-map-day4.m4a", fast: "recordings/system-map-day4-fast.m4a", faster: "recordings/system-map-day4-faster.m4a" };
-export const DAY4_END = TS.normal.end, DAY4_FAST_END = TS.fast.end, DAY4_FASTER_END = TS.faster.end;
-const Ctx = createContext<T>(TS.normal);
+export const DAY4_FAST_END = TS.fast.end, DAY4_FASTER_END = TS.faster.end;
 
 // ---------------------------------------------------------------- camera
-type Cam = { cy: number; z: number; ay: number };
-const camAt = (frame: number, at: T["at"]): Cam => {
+const camFor = (frame: number, at: T["at"]): Cam => {
   const shots: [number, Cam][] = [
     [0, { cy: B(1).y, z: 1.05, ay: 820 }],
     [at(42), { cy: (B(1).y + B(2).y) / 2, z: 0.95, ay: 860 }], // box 1 -> box 2, the arrow the gold leads walk down
     [at(82), { cy: MAP_CY, z: 0.5, ay: 1070 }], // the whole map for the pulse
     [at(95), { cy: MAP_CY, z: 0.42, ay: 640 }], // end card
   ];
-  let k = 0;
-  while (k + 1 < shots.length && shots[k + 1][0] <= frame) k++;
-  const [start, to] = shots[k];
-  const push = (c: Cam, held: number) => ({ ...c, z: c.z * (1 + 0.012 * Math.min(Math.max(held, 0) / FPS, 6)) });
-  if (k === 0) return push(to, frame - at(32));
-  const [ps, from] = shots[k - 1];
-  const a = push(from, start - (k === 1 ? at(32) : ps) - 26), b = push(to, frame - start - 26);
-  const p = ramp(frame, start, start + 26);
-  const l = (x: number, y: number) => x + (y - x) * p;
-  return { cy: l(a.cy, b.cy), z: Math.exp(l(Math.log(a.z), Math.log(b.z))), ay: l(a.ay, b.ay) };
+  return camAt(frame, shots, at(32));
 };
 
 // point on the box 1 -> box 2 arrow (same cubic as arrowPath)
@@ -60,7 +43,7 @@ const Person: React.FC<{ size: number; color: string }> = ({ size, color }) => (
 // ---------------------------------------------------------------- the map
 const MapWorld: React.FC = () => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
+  const { at } = useT();
   const on1 = frame >= at(32) && frame < at(82); // box 1 is the subject
   const ellP = ramp(frame, at(32), at(32) + 14);
   const arrow12 = frame >= at(51);
@@ -79,9 +62,7 @@ const MapWorld: React.FC = () => {
             <Arrow {...arrowPath(BOXES[k], b)} start={-30} gold={(b.n === 2 && arrow12) || pulsed(b.n)} />
           </g>
         ))}
-        <g opacity={on1 ? 0.25 : 1}>
-          <Arrow d={`M ${B(7).x - 260} ${B(7).y} C -60 ${B(7).y}, -60 ${b1.y}, ${b1.x - 274} ${b1.y}`} ex={b1.x - 274} ey={b1.y} angle={0} start={-30} color={C.green} width={5} gold={false} />
-        </g>
+        <LoopArrow opacity={on1 ? 0.25 : 1} />
         {on1 && ellP > 0 ? (
           <path d={sketch(b1.x, b1.y, b1.w / 2 + 34, b1.h / 2 + 40, 1)} pathLength={1} fill="none" stroke={C.gold} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round"
             strokeDasharray={1} strokeDashoffset={1 - ellP} />
@@ -119,20 +100,11 @@ const MapWorld: React.FC = () => {
   );
 };
 
-const Tag: React.FC<{ x: number; y: number; at: number; children: React.ReactNode }> = ({ x, y, at: t, children }) => {
-  const s = useIn(t, 11);
-  const frame = useCurrentFrame();
-  if (frame < t) return null;
-  return (
-    <div style={{ position: "absolute", left: x, top: y, fontFamily: EL_FONT, fontWeight: 800, fontSize: 32, letterSpacing: 4, color: C.gold,
-      border: `3px solid ${C.gold}`, borderRadius: 999, padding: "6px 22px", opacity: s, transform: `scale(${0.6 + 0.4 * s})`, transformOrigin: "left center" }}>{children}</div>
-  );
-};
 
 // ---------------------------------------------------------------- shots 1-2: the ad, the crowd
 const Crowd: React.FC = () => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
+  const { at } = useT();
   const cardIn = useIn(0, 13);
   if (frame >= at(32) + 10) return null;
   const out = 1 - ramp(frame, at(32), at(32) + 10);
@@ -172,88 +144,33 @@ const Crowd: React.FC = () => {
   );
 };
 
-// ---------------------------------------------------------------- headline + captions
-const Headline: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { at, end } = useContext(Ctx);
-  const H: [number, string][] = [
-    [0, "NO PRICE = WRONG CUSTOMERS"], [at(14), "\"I'LL SCARE PEOPLE OFF.\""], [at(26), "GOOD. SCARE OFF THE WRONG ONES."], [at(32), "CITY + PRICE ON THE AD"],
-    [at(42), "THEY KNOW WHAT IT COSTS"], [at(51), "THE ONES WHO CAN PAY"], [at(65), "FEWER LEADS. BETTER JOBS."], [at(82), "THE FIRST BOX DECIDES EVERYTHING"],
-    [at(95), ""], [end, ""],
-  ];
-  let k = 0;
-  for (let j = 0; j < H.length; j++) if (frame >= H[j][0]) k = j;
-  const [start, text] = H[k];
-  if (!text) return null;
-  const stop = H[k + 1][0];
-  const o = Math.min(ramp(frame, start, start + 8), 1 - ramp(frame, stop - 6, stop));
-  return (
-    <div style={{ position: "absolute", left: 50, right: 50, top: 190, height: 330, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
-      fontFamily: EL_FONT, fontWeight: 800, fontSize: text.length > 20 ? 64 : 92, letterSpacing: 6, lineHeight: 1.12, color: C.white, opacity: o,
-      transform: `translateY(${(1 - ramp(frame, start, start + 8)) * 18}px)`, textShadow: "0 6px 30px rgba(0,0,0,0.9)" }}>{text}</div>
-  );
-};
 
-const chunk = (words: W[]) => {
-  const out: { from: number; to: number; text: string }[] = [];
-  let cur: W[] = [];
-  const flush = () => {
-    if (!cur.length) return;
-    const last = cur[cur.length - 1];
-    out.push({ from: f(cur[0].startMs), to: f(Math.min(last.endMs, last.startMs + 600)) + 3, text: cur.map((w) => w.text).join(" ").replace(/[.,:?"]+$/, "").replace(/^"/, "") });
-    cur = [];
-  };
-  for (const w of words) {
-    const cand = [...cur, w].map((x) => x.text).join(" ");
-    if (cur.length >= 3 || (cur.length > 0 && cand.length > 16)) flush();
-    cur.push(w);
-    if (/[.?!,:]"?$/.test(w.text)) flush();
-  }
-  flush();
-  return out;
-};
-const Captions: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { words } = useContext(Ctx);
-  const c = chunk(words).find((x) => frame >= x.from && frame < x.to);
-  if (!c) return null;
-  return (
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-      <text x={540} y={1740} textAnchor="middle" fontFamily={EL_FONT} fontWeight={800} fontSize={72} letterSpacing={-1} fill={C.white} stroke="#000" strokeWidth={12} style={{ paintOrder: "stroke" }}>{c.text}</text>
-    </svg>
-  );
-};
 
 const Day4: React.FC<{ speed: Speed }> = ({ speed }) => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
-  const cam = camAt(frame, at);
+  const { at, end } = useT();
+  const cam = camFor(frame, at);
   const mapO = frame < at(32) ? 0 : ramp(frame, at(32), at(32) + 12);
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <Audio src={staticFile(AUDIO[speed])} />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 2700, opacity: mapO, transformOrigin: "0 0",
-        transform: `translate(540px, ${cam.ay}px) scale(${cam.z}) translate(-540px, ${-cam.cy}px)` }}>
+      <MapFrame cam={cam} opacity={mapO} band={frame >= at(32) && frame < at(95)}>
         <MapWorld />
-      </div>
-      <AbsoluteFill style={{ pointerEvents: "none", opacity: frame >= at(32) && frame < at(95) ? interpolate(cam.z, [0.7, 0.95], [0, 1], clamp) : 0,
-        background: `linear-gradient(to bottom, ${C.bg} 0%, ${C.bg} 23%, rgba(9,9,9,0) 31%, rgba(9,9,9,0) 78%, ${C.bg} 85%, ${C.bg} 100%)` }} />
+      </MapFrame>
       <Crowd />
-      {frame >= at(95) ? (
-        <>
-          <LeadsButton from={at(95) + 8} top={1300} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1470, textAlign: "center", fontFamily: EL_FONT, fontWeight: 700, fontSize: 44, letterSpacing: 2, color: C.white,
-            opacity: ramp(frame, at(95) + 18, at(95) + 30) }}>elevate-mk-tg.com</div>
-        </>
-      ) : null}
-      <Headline />
+      <EndCard from={at(95)} />
+      <Headline lines={[
+        [0, "NO PRICE = WRONG CUSTOMERS"], [at(14), "\"I'LL SCARE PEOPLE OFF.\""], [at(26), "GOOD. SCARE OFF THE WRONG ONES."], [at(32), "CITY + PRICE ON THE AD"],
+        [at(42), "THEY KNOW WHAT IT COSTS"], [at(51), "THE ONES WHO CAN PAY"], [at(65), "FEWER LEADS. BETTER JOBS."], [at(82), "THE FIRST BOX DECIDES EVERYTHING"],
+        [at(95), ""], [end, ""],
+      ]} />
       <Captions />
     </AbsoluteFill>
   );
 };
 
 export const SystemMapDay4: React.FC<{ speed?: Speed }> = ({ speed = "normal" }) => (
-  <Ctx.Provider value={TS[speed]}>
+  <TimeCtx.Provider value={TS[speed]}>
     <Day4 speed={speed} />
-  </Ctx.Provider>
+  </TimeCtx.Provider>
 );

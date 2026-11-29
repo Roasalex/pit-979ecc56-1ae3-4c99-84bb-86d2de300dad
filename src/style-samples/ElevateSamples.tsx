@@ -33,7 +33,7 @@ const Card: React.FC<{ kicker: string; big: string; small: string; foot?: string
 
 export const ElevateSamples: React.FC = () => (
   <AbsoluteFill style={{ background: EL.ink }}>
-    <Sequence from={0} durationInFrames={30}>
+    <Sequence durationInFrames={30}>
       <Scene src="images/elevate-vsl/scene-2.webp" pos="30% center" />
       <Caption words={["give", "me", "two", "minutes"]} red={[2, 3]} />
     </Sequence>

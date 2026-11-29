@@ -96,8 +96,7 @@ fine. Just give me two versions of it, and make sure to double-check your work b
 
 ## Day 3 shot list (added 2026-11-28)
 
-- **Used in:** `src/system-map-day3/` (compositions `SystemMapDay3Fast` = 1.12x, `SystemMapDay3Faster` = 1.2x; `SystemMapDay3`
-  is the trimmed voice at normal speed). The creator asked for the voice faster ("it sounded too slow").
+- **Used in:** `src/system-map-day3/` (compositions `SystemMapDay3Fast` = 1.12x, `SystemMapDay3Faster` = 1.2x). The creator asked for the voice faster ("it sounded too slow").
 - **Notes when used:** the first cut at -35dB dropped "You" and "lead"; recut at -45dB and diffed word-for-word against the
   raw file (CLAUDE.md now says to). At 1.2x the transcriber mishears "paid" and "texts", so 1.2x is about the limit.
 

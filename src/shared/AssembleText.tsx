@@ -2,7 +2,7 @@
 // start spread out and tilted around the centre and fly together, on frames instead of scroll. Variants match the
 // web: "tilt" (rotateX, the headline version), "rise" and "spin" (the icon versions).
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { Easing, Img, interpolate, useCurrentFrame } from "remotion";
 import { fontFamily } from "../../styles/fonts";
 import inter800 from "@fontsource/inter/files/inter-latin-800-normal.woff2";
 
@@ -44,7 +44,7 @@ export const AssembleText: React.FC<{
     return (
       <div style={{ display: "flex", gap: imageSize * 0.4, justifyContent: "center", perspective: 500, opacity, ...style }}>
         {images.map((src, i) => (
-          <img key={i} src={src} style={{ width: imageSize, height: imageSize, objectFit: "contain", ...pieceStyle(i - c, p, variant === "tilt" ? "rise" : variant, imageSize * 0.75) }} />
+          <Img key={i} src={src} style={{ width: imageSize, height: imageSize, objectFit: "contain", ...pieceStyle(i - c, p, variant === "tilt" ? "rise" : variant, imageSize * 0.75) }} />
         ))}
       </div>
     );

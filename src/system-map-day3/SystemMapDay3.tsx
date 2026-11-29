@@ -1,49 +1,32 @@
 // System map, Day 3 (prompts/system-map-flowchart.md look + the Day 3 shot list): one touch -> they were busy, not
 // saying no -> box 4, the follow-ups on day 1, 3 and 7 -> the first text gets the ready, the next two get the busy ->
 // leads left on the table. Same map, palette and camera as Days 1-2. Two cuts: trimmed voice-over and 1.12x (`fast`).
-import React, { createContext, useContext } from "react";
-import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame } from "remotion";
+import React from "react";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { EL_FONT } from "../../brand/elevate/theme";
-import { Arrow, B, BOXES, BoxCard, C, LeadsButton, MAP_CY, Stamp, arrowPath, clamp, ramp, sketch, useIn } from "../system-map/SystemMap";
-import { WORDS_FAST, WORDS_FASTER, WORDS_NORMAL, type W } from "./words";
+import { Arrow, arrowPath, B, BoxCard, BOXES, C, MAP_CY, ramp, sketch, Stamp, useIn } from "../system-map/SystemMap";
+import { BigX, camAt, Captions, EndCard, Headline, LoopArrow, makeT, MapFrame, TimeCtx, useT, type Cam, type T } from "../system-map/kit";
+import { WORDS_FAST, WORDS_FASTER, WORDS_NORMAL } from "./words";
 
-const FPS = 30;
-const f = (ms: number) => Math.round((ms / 1000) * FPS);
-type T = { at: (i: number) => number; words: W[]; end: number };
-const makeT = (words: W[]): T => {
-  const by = new Map(words.map((w) => [w.i, w]));
-  return { at: (i: number) => f(by.get(i)!.startMs), words, end: f(words[words.length - 1].endMs) + 75 };
-};
 type Speed = "normal" | "fast" | "faster";
 const TS: Record<Speed, T> = { normal: makeT(WORDS_NORMAL), fast: makeT(WORDS_FAST), faster: makeT(WORDS_FASTER) };
 const AUDIO: Record<Speed, string> = { normal: "recordings/system-map-day3.m4a", fast: "recordings/system-map-day3-fast.m4a", faster: "recordings/system-map-day3-faster.m4a" };
-export const DAY3_END = TS.normal.end, DAY3_FAST_END = TS.fast.end, DAY3_FASTER_END = TS.faster.end;
-const Ctx = createContext<T>(TS.normal);
+export const DAY3_FAST_END = TS.fast.end, DAY3_FASTER_END = TS.faster.end;
 
 // ---------------------------------------------------------------- camera
-type Cam = { cy: number; z: number; ay: number };
-const camAt = (frame: number, at: T["at"]): Cam => {
+const camFor = (frame: number, at: T["at"]): Cam => {
   const shots: [number, Cam][] = [
     [0, { cy: B(4).y, z: 1.05, ay: 760 }],
     [at(56), { cy: (B(4).y + B(5).y) / 2, z: 0.85, ay: 730 }], // box 4 and box 5 together, the split underneath
     [at(97), { cy: MAP_CY, z: 0.42, ay: 640 }], // end card
   ];
-  let k = 0;
-  while (k + 1 < shots.length && shots[k + 1][0] <= frame) k++;
-  const [start, to] = shots[k];
-  const push = (c: Cam, held: number) => ({ ...c, z: c.z * (1 + 0.012 * Math.min(Math.max(held, 0) / FPS, 6)) });
-  if (k === 0) return push(to, frame - at(28));
-  const [ps, from] = shots[k - 1];
-  const a = push(from, start - (k === 1 ? at(28) : ps) - 26), b = push(to, frame - start - 26);
-  const p = ramp(frame, start, start + 26);
-  const l = (x: number, y: number) => x + (y - x) * p;
-  return { cy: l(a.cy, b.cy), z: Math.exp(l(Math.log(a.z), Math.log(b.z))), ay: l(a.ay, b.ay) };
+  return camAt(frame, shots, at(28));
 };
 
 // ---------------------------------------------------------------- the map
 const MapWorld: React.FC = () => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
+  const { at } = useT();
   const on4 = frame >= at(30) && frame < at(97); // box 4 is the subject
   const goldOn = at(30);
   const ellP = ramp(frame, goldOn, goldOn + 14);
@@ -61,9 +44,7 @@ const MapWorld: React.FC = () => {
             <Arrow {...arrowPath(BOXES[k], b)} start={-30} gold={b.n === 5 && arrow45} />
           </g>
         ))}
-        <g opacity={split ? 0.08 : on4 ? 0.25 : 1}>
-          <Arrow d={`M ${B(7).x - 260} ${B(7).y} C -60 ${B(7).y}, -60 ${B(1).y}, ${B(1).x - 274} ${B(1).y}`} ex={B(1).x - 274} ey={B(1).y} angle={0} start={-30} color={C.green} width={5} gold={false} />
-        </g>
+        <LoopArrow opacity={split ? 0.08 : on4 ? 0.25 : 1} />
         {on4 && ellP > 0 ? (
           <path d={sketch(b4.x, b4.y, b4.w / 2 + 34, b4.h / 2 + 40, 4)} pathLength={1} fill="none" stroke={C.gold} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round"
             strokeDasharray={1} strokeDashoffset={1 - ellP} />
@@ -126,7 +107,7 @@ const LeadIcon: React.FC<{ size?: number; style?: React.CSSProperties }> = ({ si
 /** Shots 1-2: one lead, one text, nothing back; then BUSY / AT WORK / FORGOT float up around it. */
 const OneTouch: React.FC = () => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
+  const { at } = useT();
   const s = useIn(0, 13);
   if (frame >= at(28) + 10) return null;
   const out = 1 - ramp(frame, at(28), at(28) + 10);
@@ -162,7 +143,7 @@ const OneTouch: React.FC = () => {
 /** Shot 5: READY gets text 1; BUSY gets texts 2 and 3. */
 const Split: React.FC = () => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
+  const { at } = useT();
   if (frame < at(56) || frame >= at(75) + 10) return null;
   const o = ramp(frame, at(56), at(56) + 10) * (1 - ramp(frame, at(75), at(75) + 10));
   const col = (label: string, from: number, n: number, tags: string[]) => (
@@ -194,7 +175,7 @@ const Split: React.FC = () => {
 /** Shot 6: a stack of leads slides off the screen; red stamp. */
 const OffTheTable: React.FC = () => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
+  const { at } = useT();
   const s = useIn(at(88), 13);
   if (frame < at(88) || frame >= at(97)) return null;
   const slide = ramp(frame, at(92), at(96));
@@ -211,96 +192,28 @@ const OffTheTable: React.FC = () => {
   );
 };
 
-const BigX: React.FC<{ from: number; to: number }> = ({ from, to }) => {
-  const frame = useCurrentFrame();
-  const s = useIn(from, 10);
-  if (frame < from || frame >= to) return null;
-  const t = frame - from;
-  const shake = t < 8 ? Math.sin(t * 2.4) * (8 - t) * 1.2 : 0;
-  return (
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, s * 1.6) * (1 - ramp(frame, to - 6, to)) }}>
-      <g transform={`translate(${540 + shake} 355) scale(${2 - s}) rotate(-4)`}>
-        <path d="M -270 -90 L 270 90 M 270 -90 L -270 90" stroke={C.red} strokeWidth={22} strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-};
 
-const Headline: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { at, end } = useContext(Ctx);
-  const H: [number, string][] = [
-    [0, ""], [at(5), "ONE TOUCH"], [at(14), "THEY'RE NOT SAYING NO"], [at(28), "THE SYSTEM KEEPS GOING"], [at(35), "DAY 1, 3 AND 7"],
-    [at(48), "SHORT AND FRIENDLY"], [at(56), ""], [at(79), "\"I CALLED ONCE.\""], [at(87), "PAYING FOR LEADS"], [at(97), ""], [end, ""],
-  ];
-  let k = 0;
-  for (let j = 0; j < H.length; j++) if (frame >= H[j][0]) k = j;
-  const [start, text] = H[k];
-  if (!text) return null;
-  const stop = H[k + 1][0];
-  const o = Math.min(ramp(frame, start, start + 8), 1 - ramp(frame, stop - 6, stop));
-  return (
-    <div style={{ position: "absolute", left: 50, right: 50, top: 190, height: 330, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
-      fontFamily: EL_FONT, fontWeight: 800, fontSize: text.length > 20 ? 64 : 92, letterSpacing: 6, lineHeight: 1.12, color: C.white, opacity: o,
-      transform: `translateY(${(1 - ramp(frame, start, start + 8)) * 18}px)`, textShadow: "0 6px 30px rgba(0,0,0,0.9)" }}>{text}</div>
-  );
-};
 
-const chunk = (words: W[]) => {
-  const out: { from: number; to: number; text: string }[] = [];
-  let cur: W[] = [];
-  const flush = () => {
-    if (!cur.length) return;
-    const last = cur[cur.length - 1];
-    out.push({ from: f(cur[0].startMs), to: f(Math.min(last.endMs, last.startMs + 600)) + 3, text: cur.map((w) => w.text).join(" ").replace(/[.,:?"]+$/, "").replace(/^"/, "") });
-    cur = [];
-  };
-  for (const w of words) {
-    const cand = [...cur, w].map((x) => x.text).join(" ");
-    if (cur.length >= 3 || (cur.length > 0 && cand.length > 16)) flush();
-    cur.push(w);
-    if (/[.?!,:]"?$/.test(w.text)) flush();
-  }
-  flush();
-  return out;
-};
-const Captions: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { words } = useContext(Ctx);
-  const c = chunk(words).find((x) => frame >= x.from && frame < x.to);
-  if (!c) return null;
-  return (
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-      <text x={540} y={1740} textAnchor="middle" fontFamily={EL_FONT} fontWeight={800} fontSize={72} letterSpacing={-1} fill={C.white} stroke="#000" strokeWidth={12} style={{ paintOrder: "stroke" }}>{c.text}</text>
-    </svg>
-  );
-};
 
 const Day3: React.FC<{ speed: Speed }> = ({ speed }) => {
   const frame = useCurrentFrame();
-  const { at } = useContext(Ctx);
-  const cam = camAt(frame, at);
+  const { at, end } = useT();
+  const cam = camFor(frame, at);
   const mapO = frame < at(28) ? 0 : frame < at(75) ? ramp(frame, at(28), at(28) + 12) : frame < at(97) ? 1 - 0.85 * ramp(frame, at(75), at(75) + 10) : 0.15 + 0.85 * ramp(frame, at(97), at(97) + 10);
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <Audio src={staticFile(AUDIO[speed])} />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 2700, opacity: mapO, transformOrigin: "0 0",
-        transform: `translate(540px, ${cam.ay}px) scale(${cam.z}) translate(-540px, ${-cam.cy}px)` }}>
+      <MapFrame cam={cam} opacity={mapO} band={frame >= at(28) && frame < at(97)}>
         <MapWorld />
-      </div>
-      <AbsoluteFill style={{ pointerEvents: "none", opacity: frame >= at(28) && frame < at(97) ? interpolate(cam.z, [0.7, 0.95], [0, 1], clamp) : 0,
-        background: `linear-gradient(to bottom, ${C.bg} 0%, ${C.bg} 23%, rgba(9,9,9,0) 31%, rgba(9,9,9,0) 78%, ${C.bg} 85%, ${C.bg} 100%)` }} />
+      </MapFrame>
       <OneTouch />
       <Split />
       <OffTheTable />
-      {frame >= at(97) ? (
-        <>
-          <LeadsButton from={at(97) + 8} top={1300} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1470, textAlign: "center", fontFamily: EL_FONT, fontWeight: 700, fontSize: 44, letterSpacing: 2, color: C.white,
-            opacity: ramp(frame, at(97) + 18, at(97) + 30) }}>elevate-mk-tg.com</div>
-        </>
-      ) : null}
-      <Headline />
+      <EndCard from={at(97)} />
+      <Headline lines={[
+        [0, ""], [at(5), "ONE TOUCH"], [at(14), "THEY'RE NOT SAYING NO"], [at(28), "THE SYSTEM KEEPS GOING"], [at(35), "DAY 1, 3 AND 7"],
+        [at(48), "SHORT AND FRIENDLY"], [at(56), ""], [at(79), "\"I CALLED ONCE.\""], [at(87), "PAYING FOR LEADS"], [at(97), ""], [end, ""],
+      ]} />
       <BigX from={at(10)} to={at(14)} />
       <Captions />
     </AbsoluteFill>
@@ -308,7 +221,7 @@ const Day3: React.FC<{ speed: Speed }> = ({ speed }) => {
 };
 
 export const SystemMapDay3: React.FC<{ speed?: Speed }> = ({ speed = "normal" }) => (
-  <Ctx.Provider value={TS[speed]}>
+  <TimeCtx.Provider value={TS[speed]}>
     <Day3 speed={speed} />
-  </Ctx.Provider>
+  </TimeCtx.Provider>
 );

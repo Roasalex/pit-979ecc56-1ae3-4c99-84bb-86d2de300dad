@@ -2,7 +2,7 @@
 // already recoloured in Elevate's palette. Headline font: Archivo at expanded width (self-hosted variable font), the closest
 // free match to the reel's wide heavy grotesk. UI text inside the cards: Inter (Elevate's font).
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import archivoWdth from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2";
 import { EL, EL_FONT } from "../../brand/elevate/theme";
@@ -98,6 +98,49 @@ export const Kinetic: React.FC<{ lines: Word[][]; at: number; out?: number; acce
         );
       })}
     </div>
+  );
+};
+
+/** End card: the Elevate mark resolves from big pixels to sharp (the reel's pixel build), a DM "LEADS" pill that a cursor
+ *  clicks, the site underneath. Logo: public/images/elevate-logo-on-dark.png (made from the creator's file, 784x356). */
+export const LOGO_BUILD = 14; // frames from `at` until the logo is sharp (put a hit there)
+export const LOGO_CLICK = 34; // frame (from `at`) the cursor clicks the pill (put a tick there)
+export const EndCardDU: React.FC<{ at: number; keyword?: string; site?: string }> = ({ at, keyword = "LEADS", site = "elevate-mk-tg.com" }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (frame < at) return null;
+  const t = frame - at;
+  const W = 640, H = Math.round((640 * 356) / 784);
+  const steps = [48, 32, 20, 12, 7, 4, 2, 1]; // pixel size per step, ~2 frames each
+  const px = steps[Math.min(steps.length - 1, Math.floor(t / 2))];
+  const sharp = px === 1;
+  const glow = interpolate(t, [LOGO_BUILD, LOGO_BUILD + 10, LOGO_BUILD + 30], [0, 1, 0.35], clamp);
+  const pill = spring({ frame: t - 18, fps, config: { damping: 14, stiffness: 180 } });
+  const press = interpolate(t, [LOGO_CLICK - 2, LOGO_CLICK, LOGO_CLICK + 4], [1, 0.92, 1], clamp);
+  const cur = interpolate(t, [22, LOGO_CLICK], [0, 1], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 3) });
+  const logoSrc = staticFile("images/elevate-logo-on-dark.png");
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: (1080 - W) / 2, top: 640, width: W, height: H, opacity: Math.min(1, t / 3),
+        filter: `drop-shadow(0 0 ${30 * glow}px rgba(255,255,255,${0.35 * glow}))` }}>
+        {/* pre-pixelated steps (public/images/elevate-logo-on-dark-px<N>.png, nearest-neighbour; Chrome smooths a CSS-scaled image) */}
+        <Img src={sharp ? logoSrc : staticFile(`images/elevate-logo-on-dark-px${px}.png`)} style={{ width: W, height: H }} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", justifyContent: "center", opacity: Math.min(1, pill * 1.5) }}>
+        <div style={{ fontFamily: DU_FONT.display, fontWeight: 800, fontStretch: "115%", fontSize: 46, letterSpacing: 1, color: "#14110a", background: DU.gold,
+          padding: "22px 54px", borderRadius: 999, transform: `scale(${(0.7 + 0.3 * pill) * press})`, boxShadow: `0 20px 60px rgba(207,165,78,${0.25 + 0.3 * (1 - press) * 10})` }}>
+          DM "{keyword}"
+        </div>
+      </div>
+      {/* cursor glides in from the lower right and clicks */}
+      {t >= 22 ? (
+        <svg width={64} height={64} viewBox="0 0 24 24" style={{ position: "absolute", left: 760 - 160 * cur, top: 1300 - 150 * cur, transform: `scale(${t >= LOGO_CLICK && t < LOGO_CLICK + 4 ? 0.85 : 1})` }}>
+          <path d="M4 2l15 9-7 1.5L8.5 20z" fill="#fff" stroke="#000" strokeWidth={1.2} strokeLinejoin="round" />
+        </svg>
+      ) : null}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1200, textAlign: "center", fontFamily: DU_FONT.ui, fontWeight: 600, fontSize: 34, letterSpacing: 1, color: DU.grey,
+        opacity: interpolate(t, [24, 34], [0, 1], clamp) }}>{site}</div>
+    </AbsoluteFill>
   );
 };
 

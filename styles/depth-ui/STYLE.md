@@ -68,7 +68,7 @@ flips, shimmer when the glow turns to the payoff colour. `scripts/make_sfx.py` s
 
 Logo builds in from pixels / dissolve, a short question line ("WHAT ARE YOU WAITING FOR?"-style, our own wording),
 a pill button with a cursor clicking it, the site in small type. For Elevate: the metallic Elevate mark (the creator
-shared it 2026-12-01; needs a transparent PNG in `public/images/`), "DM LEADS" / "Book a call" pill, elevate-mk-tg.com.
+shared it 2026-12-01: `public/images/elevate-logo-original.png`; `scripts/make_logo_variants.py` makes the transparent, on-dark and pixel-step versions; `EndCardDU` in theme.tsx), "DM LEADS" / "Book a call" pill, elevate-mk-tg.com.
 
 ## Never copy
 

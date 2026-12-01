@@ -30,7 +30,7 @@ export const RemotionRoot: React.FC = () => {
       <MyComposition />
       <Composition id="StyleSamples-Notecards" component={BullAndBuiltSamples} durationInFrames={120} fps={30} width={1080} height={1920} />
       <Composition id="StyleSamples-GlassLuxury" component={DaisySamples} durationInFrames={120} fps={30} width={1080} height={1920} />
-      <Composition id="StyleSamples-DepthUI" component={DepthUISample} durationInFrames={160} fps={30} width={1080} height={1920} />
+      <Composition id="StyleSamples-DepthUI" component={DepthUISample} durationInFrames={210} fps={30} width={1080} height={1920} />
       <Composition id="RoadmapSample" component={RoadmapSample} durationInFrames={120} fps={30} width={1080} height={1920} />
       <Composition id="TigerTearSample" component={TigerTearSample} durationInFrames={180} fps={30} width={1080} height={1920} />
       <Composition id="CardFanSample" component={CardFanSample} durationInFrames={120} fps={30} width={1080} height={1920} />

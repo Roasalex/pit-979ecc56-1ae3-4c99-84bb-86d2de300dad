@@ -2,7 +2,7 @@
 // nothing on screen is invented: the problem beat (red) turns into the payoff beat (gold).
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate } from "remotion";
-import { Card3D, DU, DU_FONT, FLY_LAND, Kinetic, SFX_LEAD, Slot, Stage, type Sfx, type SlotState } from "../../styles/depth-ui/theme";
+import { Card3D, DU, DU_FONT, EndCardDU, FLY_LAND, Kinetic, LOGO_BUILD, LOGO_CLICK, SFX_LEAD, Slot, Stage, type Sfx, type SlotState } from "../../styles/depth-ui/theme";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const TIMES = ["9:00 AM", "12:00 PM", "3:00 PM"];
@@ -37,6 +37,7 @@ const Week: React.FC<{ turnAt: number }> = ({ turnAt }) => {
 };
 
 const TURN = 80;
+const END = 150; // end card
 const H1 = 8, H2 = TURN + 2;
 // sound: every cue lands on a visual event (frames are when the peak should hit)
 const CUES: Sfx[] = [
@@ -49,6 +50,10 @@ const CUES: Sfx[] = [
   { at: H2 + FLY_LAND - 4, f: "whoosh-in", v: 0.55 },
   { at: H2 + FLY_LAND, f: "hit", v: 0.8 },
   ...[0, 3, 6, 9, 12].map((d): Sfx => ({ at: TURN + 8 + d * 2, f: "tick", v: 0.35 })), // slots go green
+  { at: END - 4, f: "whoosh-out", v: 0.5 }, // the scene clears
+  { at: END + LOGO_BUILD, f: "hit", v: 0.9 }, // logo snaps sharp
+  { at: END + LOGO_BUILD + 2, f: "shimmer", v: 0.3 },
+  { at: END + LOGO_CLICK, f: "tick", v: 0.8 }, // cursor clicks DM "LEADS"
 ];
 
 export const DepthUISample: React.FC = () => (
@@ -61,13 +66,17 @@ export const DepthUISample: React.FC = () => (
         </Sequence>
       );
     })}
-    {/* a second card behind, out of focus, for depth */}
-    <Card3D x={560} y={560} w={420} h={260} rx={24} ry={-24} rz={-6} blur={6} at={0}>
-      <div style={{ padding: 30, fontFamily: DU_FONT.ui, color: DU.grey, fontSize: 24, fontWeight: 600 }}>This week</div>
-    </Card3D>
-    <Week turnAt={TURN} />
+    <AbsoluteFill style={{ opacity: interpolate(useCurrentFrame(), [END - 8, END], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+      filter: `blur(${interpolate(useCurrentFrame(), [END - 8, END], [0, 18], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)` }}>
+      {/* a second card behind, out of focus, for depth */}
+      <Card3D x={560} y={560} w={420} h={260} rx={24} ry={-24} rz={-6} blur={6} at={0}>
+        <div style={{ padding: 30, fontFamily: DU_FONT.ui, color: DU.grey, fontSize: 24, fontWeight: 600 }}>This week</div>
+      </Card3D>
+      <Week turnAt={TURN} />
+    </AbsoluteFill>
     <Kinetic enter="fly" at={H1} out={TURN - 10} lines={[[{ t: "BOOKED" }, { t: "IS" }], [{ t: "NOT", accent: true }, { t: "PAID", accent: true }]]} />
-    <Kinetic enter="fly" at={H2} accent={DU.gold} lines={[[{ t: "A" }, { t: "JOB" }, { t: "THAT" }], [{ t: "SHOWS", accent: true }, { t: "UP", accent: true }]]} size={84} />
+    <Kinetic enter="fly" at={H2} accent={DU.gold} out={END - 10} lines={[[{ t: "A" }, { t: "JOB" }, { t: "THAT" }], [{ t: "SHOWS", accent: true }, { t: "UP", accent: true }]]} size={84} />
+    <EndCardDU at={END} />
     <AbsoluteFill style={{ pointerEvents: "none" }} />
   </Stage>
 );

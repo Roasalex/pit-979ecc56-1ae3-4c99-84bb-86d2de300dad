@@ -44,6 +44,13 @@ Placed on the lower third of the cartoon scenes, clear of the character's face.
 - Detail Edge (DeWitt, MI): 30 inbound leads on a $200 spend; 60 ceramic packages sold at $599 in a month.
 - Apex Motorworks: 80 booked jobs, $6 per booked appointment. OnSite Flooring: 20 high-ticket leads in 30 days.
 
+## Logo
+
+The creator's file (2026-12-01): metallic "A" mark (black + silver halves, swoosh) over ELEVATE in spaced caps, on
+white, 784x356. Original: `public/images/elevate-logo-original.png` (never edited). For dark grounds use
+`elevate-logo-on-dark.png` (black parts turned light silver), for light grounds `elevate-logo-transparent.png`; both from
+`scripts/make_logo_variants.py`. Fine up to ~700px wide on a 1080 frame; ask for a larger file for anything bigger.
+
 ## CTA
 
 "Book a call" / "Book a Free Strategy Call" (site). In the ad: book the 15-minute call below.

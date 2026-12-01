@@ -17,3 +17,9 @@ export const EL_FONT = fontFamily("Elevate Inter", [
   { url: inter700, weight: "700" },
   { url: inter800, weight: "800" },
 ]);
+
+// Logo (brand/elevate/logo/): the creator's file (white fringe removed) for light backgrounds, and a version for dark
+// backgrounds with the black parts turned shaded off-white so they don't disappear. Aspect 784:356.
+import logoLight from "./logo/elevate-logo.png";
+import logoDark from "./logo/elevate-logo-on-dark.png";
+export const EL_LOGO = { onLight: logoLight, onDark: logoDark, aspect: 784 / 356 };

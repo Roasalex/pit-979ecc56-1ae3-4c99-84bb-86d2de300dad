@@ -47,3 +47,12 @@ Placed on the lower third of the cartoon scenes, clear of the character's face.
 ## CTA
 
 "Book a call" / "Book a Free Strategy Call" (site). In the ad: book the 15-minute call below.
+
+## Logo (added 2026-12-01)
+
+- `logo/elevate-logo.png`: the creator's file (black + silver "A" mark over the ELEVATE wordmark, transparent
+  background), with the white fringe on its edges removed. Use on light backgrounds.
+- `logo/elevate-logo-on-dark.png`: same logo for dark backgrounds: the black parts (left stroke, small triangle, the
+  letters) turned shaded off-white, the silver kept. Made by us; the creator's original is the reference.
+- In code: `EL_LOGO.onLight` / `EL_LOGO.onDark` / `EL_LOGO.aspect` from `brand/elevate/theme.tsx`.
+- Use it on end cards. Don't recolour it red, stretch it, or put it on a busy background.

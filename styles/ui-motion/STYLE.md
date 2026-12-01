@@ -30,7 +30,7 @@ sample frames: composition `StyleSamples-UiMotion`.
 - **Count-up stat**: big number counting to its value, a small grey label under it, a smaller second stat below.
 - **Transitions:** whip / motion-blur streaks on text (a word smears sideways into the next), quick push-ins on the UI,
   pixel dissolve on the logo. Cuts every ~1-1.5 s.
-- **End:** logo with a pixel/scatter build, "WHAT ARE YOU / WAITING FOR?" (second line in the accent), a glowing pill
+- **End:** logo with a pixel/scatter build (Elevate: `EL_LOGO.onDark`, built from slices), "WHAT ARE YOU / WAITING FOR?" (second line in the accent), a glowing pill
   button with a cursor that clicks it, the URL tiny underneath.
 
 ## Elevate version (recoloured)

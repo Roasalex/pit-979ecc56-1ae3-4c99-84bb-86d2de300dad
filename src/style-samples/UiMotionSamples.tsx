@@ -2,6 +2,7 @@
 // brand. Six 2.5 s moments built from lines in the creator's own scripts (system-map days 1-3), not the reference's copy.
 import React from "react";
 import { AbsoluteFill, Sequence } from "remotion";
+import { EL_LOGO } from "../../brand/elevate/theme";
 import { CalendarGrid, IncomingCall, MoodBg, TiltCard, UmEndCard, WhipWord, WideHeadline, type Cell } from "../shared/ui-motion";
 
 export const UI_MOTION_SCENE = 75;
@@ -38,7 +39,7 @@ export const UiMotionSamples: React.FC = () => (
     </Sequence>
     <Sequence from={UI_MOTION_SCENE * 5} durationInFrames={UI_MOTION_SCENE}>
       <MoodBg mood="cool" />
-      <UmEndCard mark="ELEVATE" lines={["WANT THIS IN", "YOUR BUSINESS?"]} button={'DM "LEADS"'} url="elevate-mk-tg.com" from={0} />
+      <UmEndCard mark="ELEVATE" logo={{ src: EL_LOGO.onDark, aspect: EL_LOGO.aspect }} lines={["WANT THIS IN", "YOUR BUSINESS?"]} button={'DM "LEADS"'} url="elevate-mk-tg.com" from={0} />
     </Sequence>
   </AbsoluteFill>
 );

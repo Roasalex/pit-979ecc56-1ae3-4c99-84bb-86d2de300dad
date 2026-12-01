@@ -2,7 +2,7 @@
 // 3D-tilted UI card, calendar grid with No-show / Booked / Showed states, incoming-call phone, glowing number,
 // whip-blur word swap, end card with a clicked pill button. Every word and number comes from props.
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { UM, UM_UI, UM_WIDE } from "../../../styles/ui-motion/theme";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -201,8 +201,8 @@ export const GlowNumber: React.FC<{ value: string; label?: string; from: number;
 };
 
 // ---------------------------------------------------------------- end card
-/** Wordmark builds from scattered pixels, two-line question, glowing pill clicked by a cursor, URL. */
-export const UmEndCard: React.FC<{ mark: string; lines: [string, string]; button: string; url: string; from: number }> = ({ mark, lines, button, url, from }) => {
+/** Logo (or wordmark) builds from scattered slices, two-line question, glowing pill clicked by a cursor, URL. */
+export const UmEndCard: React.FC<{ mark: string; logo?: { src: string; aspect: number }; lines: [string, string]; button: string; url: string; from: number }> = ({ mark, logo, lines, button, url, from }) => {
   const frame = useCurrentFrame();
   const build = ease(frame, from, from + 22);
   const q = useSpring(from + 10, 15, 170);
@@ -212,11 +212,13 @@ export const UmEndCard: React.FC<{ mark: string; lines: [string, string]; button
   const press = frame >= click && frame < click + 6 ? 0.92 : 1;
   return (
     <AbsoluteFill style={{ fontFamily: UM_WIDE, textAlign: "center" }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 640, fontWeight: 900, fontSize: 130, color: UM.white, letterSpacing: -2, filter: `blur(${(1 - build) * 8}px)`, opacity: build }}>
-        {mark.split("").map((ch, k) => (
-          <span key={k} style={{ display: "inline-block", transform: `translate(${(1 - build) * (random(`x${k}`) - 0.5) * 300}px, ${(1 - build) * (random(`y${k}`) - 0.5) * 200}px)` }}>{ch}</span>
-        ))}
-      </div>
+      {logo ? <LogoBuild src={logo.src} aspect={logo.aspect} build={build} /> : (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 640, fontWeight: 900, fontSize: 130, color: UM.white, letterSpacing: -2, filter: `blur(${(1 - build) * 8}px)`, opacity: build }}>
+          {mark.split("").map((ch, k) => (
+            <span key={k} style={{ display: "inline-block", transform: `translate(${(1 - build) * (random(`x${k}`) - 0.5) * 300}px, ${(1 - build) * (random(`y${k}`) - 0.5) * 200}px)` }}>{ch}</span>
+          ))}
+        </div>
+      )}
       <div style={{ position: "absolute", left: 60, right: 60, top: 840, fontWeight: 900, fontSize: 64, lineHeight: 1.02, opacity: q, transform: `translateY(${(1 - q) * 30}px)` }}>
         <div style={{ color: UM.white }}>{lines[0]}</div>
         <div style={{ color: UM.pain }}>{lines[1]}</div>
@@ -230,5 +232,23 @@ export const UmEndCard: React.FC<{ mark: string; lines: [string, string]; button
       </svg>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1200, fontFamily: UM_UI, fontWeight: 500, fontSize: 30, color: UM.grey, opacity: b }}>{url}</div>
     </AbsoluteFill>
+  );
+};
+
+/** The logo cut into 14 vertical slices that fly in from scattered spots and lock together. */
+const LogoBuild: React.FC<{ src: string; aspect: number; build: number }> = ({ src, aspect, build }) => {
+  const w = 620, h = w / aspect, N = 14;
+  return (
+    <div style={{ position: "absolute", left: (1080 - w) / 2, top: 800 - h - 20, width: w, height: h, opacity: Math.min(1, build * 1.6) }}>
+      {Array.from({ length: N }, (_, k) => {
+        const off = 1 - build;
+        return (
+          <div key={k} style={{ position: "absolute", left: (w / N) * k, top: 0, width: w / N + 1, height: h, overflow: "hidden",
+            transform: `translate(${off * (random(`lx${k}`) - 0.5) * 420}px, ${off * (random(`ly${k}`) - 0.5) * 260}px)`, filter: `blur(${off * 6}px)` }}>
+            <Img src={src} style={{ position: "absolute", left: -(w / N) * k, top: 0, width: w, height: h }} />
+          </div>
+        );
+      })}
+    </div>
   );
 };

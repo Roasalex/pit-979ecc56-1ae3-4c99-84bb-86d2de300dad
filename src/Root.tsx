@@ -21,6 +21,7 @@ import { SystemMapDay2, DAY2_END, DAY2_FAST_END } from "./system-map-day2/System
 import { SystemMapDay3, DAY3_FAST_END, DAY3_FASTER_END } from "./system-map-day3/SystemMapDay3";
 import { FxEffect, FxReel, FxTest, fxEffectMeta, fxReelMeta, fxTestMeta } from "./fx-demo/FxReel";
 import { SystemMapDay4, DAY4_FAST_END, DAY4_FASTER_END } from "./system-map-day4/SystemMapDay4";
+import { SystemMapDay5, DAY5_END, DAY5_FAST_END, DAY5_FASTER_END } from "./system-map-day5/SystemMapDay5";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -52,6 +53,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SystemMapDay3Faster" component={SystemMapDay3} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY3_FASTER_END} fps={30} width={1080} height={1920} />
       <Composition id="SystemMapDay4Fast" component={SystemMapDay4} defaultProps={{ speed: "fast" as const }} durationInFrames={DAY4_FAST_END} fps={30} width={1080} height={1920} />
       <Composition id="SystemMapDay4Faster" component={SystemMapDay4} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY4_FASTER_END} fps={30} width={1080} height={1920} />
+      <Composition id="SystemMapDay5" component={SystemMapDay5} defaultProps={{ speed: "normal" as const }} durationInFrames={DAY5_END} fps={30} width={1080} height={1920} />
+      <Composition id="SystemMapDay5Fast" component={SystemMapDay5} defaultProps={{ speed: "fast" as const }} durationInFrames={DAY5_FAST_END} fps={30} width={1080} height={1920} />
+      <Composition id="SystemMapDay5Faster" component={SystemMapDay5} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY5_FASTER_END} fps={30} width={1080} height={1920} />
       {/* Motion effect prompts (prompts/motion-effect-prompts.md) on a clip prepared by scripts/fx_prepare.py. Defaults: the
           stand-in test clip and the example values typed in the creator's doc; real edits pass their own props. */}
       <Composition id="FxTest" component={FxTest} calculateMetadata={fxTestMeta} defaultProps={{ name: "test" }} durationInFrames={90} fps={30} width={1080} height={1920} />

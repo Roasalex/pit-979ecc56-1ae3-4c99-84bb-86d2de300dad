@@ -42,6 +42,19 @@ The floor glow changes colour with the story: red while it's the problem, brand 
 - Numbers count up (with a small caption under them).
 - Pacing: a new headline or prop roughly every 1.0-1.5s; ~70 hard visual changes in 29s. Faster than the map series.
 
+## Headline motion (creator's note, 2026-12-01: "move the words in and out of the screen")
+
+`Kinetic enter="fly"`: line 1 shoots in from the left, line 2 from the right, with a slight overshoot, skew and motion
+blur; at `out` the lines accelerate off the opposite side. The first line lands `FLY_LAND` (9) frames after `at`.
+
+## Sound
+
+Every visual event gets a sound, kept low and short (the voice-over stays on top):
+whoosh-in as a headline or card enters, hit as a headline lands, whoosh-out as it leaves, tick per calendar slot that
+flips, shimmer when the glow turns to the payoff colour. `scripts/make_sfx.py` synthesizes these into `public/sfx/`
+(the creator's own sound pack isn't in git); swap in sound-pack files on the editing machine. Fire each cue early by
+`SFX_LEAD` so the peak lands on the frame. Higgsfield isn't used for this style (the creator's call).
+
 ## Props (the reel's, to rebuild in Elevate's world)
 
 - Invoice cards stacked in depth ("Your old agency / Monthly retainer / $4,000").

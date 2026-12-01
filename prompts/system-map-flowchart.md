@@ -139,7 +139,7 @@ after it. Send me the word LEADS if you want to see how we'd write yours.
   The creator asked for it to be made "with Katana"; we built it in the map kit (exact text, series look) and ran a
   Katana remix of the render as well, at his choice ("Both").
 - **Notes when used:** both whisper models hear the first line as "A book job" (later "booked" is heard fine); captions
-  say "booked". Check that word by ear. The calendar is labelled EXAMPLE, as the shot list asks.
+  say "booked". The creator listened and approved the voice as is (2026-12-01). The calendar is labelled EXAMPLE, as the shot list asks.
 
 SAY THIS: A booked job isn't money. A job that shows up is. Here's an example. Say you book ten jobs this week and three
 don't show. That's three empty slots you already paid to fill. Most no-shows aren't rude. They forgot. Or they couldn't

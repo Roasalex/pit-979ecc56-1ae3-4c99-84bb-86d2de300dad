@@ -19,6 +19,7 @@ import { ElevateAd4, END as ELEVATE_AD4_END } from "./elevate-ad4/ElevateAd4";
 import { SystemMap, SYSTEM_MAP_END } from "./system-map/SystemMap";
 import { SystemMapDay2, DAY2_END, DAY2_FAST_END } from "./system-map-day2/SystemMapDay2";
 import { SystemMapDay3, DAY3_FAST_END, DAY3_FASTER_END } from "./system-map-day3/SystemMapDay3";
+import { UiMotionSamples, UI_MOTION_SCENE } from "./style-samples/UiMotionSamples";
 import { FxEffect, FxReel, FxTest, fxEffectMeta, fxReelMeta, fxTestMeta } from "./fx-demo/FxReel";
 import { SystemMapDay4, DAY4_FAST_END, DAY4_FASTER_END } from "./system-map-day4/SystemMapDay4";
 
@@ -54,6 +55,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SystemMapDay4Faster" component={SystemMapDay4} defaultProps={{ speed: "faster" as const }} durationInFrames={DAY4_FASTER_END} fps={30} width={1080} height={1920} />
       {/* Motion effect prompts (prompts/motion-effect-prompts.md) on a clip prepared by scripts/fx_prepare.py. Defaults: the
           stand-in test clip and the example values typed in the creator's doc; real edits pass their own props. */}
+      <Composition id="StyleSamples-UiMotion" component={UiMotionSamples} durationInFrames={UI_MOTION_SCENE * 6} fps={30} width={1080} height={1920} />
       <Composition id="FxTest" component={FxTest} calculateMetadata={fxTestMeta} defaultProps={{ name: "test" }} durationInFrames={90} fps={30} width={1080} height={1920} />
       <Composition id="FxReel" component={FxReel} calculateMetadata={fxReelMeta} durationInFrames={240} fps={30} width={1080} height={1920}
         defaultProps={{ name: "test", hook: { text: "EMPTY CALENDAR?", at: { frame: 0 }, seconds: 2.5 }, bigWords: ["price"], punch: ["week", "good"],

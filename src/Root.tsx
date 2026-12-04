@@ -24,6 +24,9 @@ import { FxEffect, FxReel, FxTest, fxEffectMeta, fxReelMeta, fxTestMeta } from "
 import { SystemMapDay4, DAY4_FAST_END, DAY4_FASTER_END } from "./system-map-day4/SystemMapDay4";
 import { SystemMapDay5, DAY5_END, DAY5_FAST_END, DAY5_FASTER_END } from "./system-map-day5/SystemMapDay5";
 import { A1AdsWaited, A1_END, A1_GOLD, A1_LIME } from "./a1-ads-waited/A1AdsWaited";
+import { A2ThreeCompanies, A2_END } from "./a2-three-companies/A2ThreeCompanies";
+import { C1TwentyAds, C1_END } from "./c1-twenty-ads/C1TwentyAds";
+import { C2FirstThreeSeconds, C2_END } from "./c2-first-3-seconds/C2FirstThreeSeconds";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -34,6 +37,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="StyleSamples-DepthUI" component={DepthUISample} durationInFrames={210} fps={30} width={1080} height={1920} />
       <Composition id="A1-AdsWaited-Gold" component={A1AdsWaited} defaultProps={{ accent: A1_GOLD }} durationInFrames={A1_END} fps={30} width={1080} height={1920} />
       <Composition id="A1-AdsWaited-Lime" component={A1AdsWaited} defaultProps={{ accent: A1_LIME }} durationInFrames={A1_END} fps={30} width={1080} height={1920} />
+      <Composition id="A2-ThreeCompanies" component={A2ThreeCompanies} defaultProps={{ accent: A1_LIME }} durationInFrames={A2_END} fps={30} width={1080} height={1920} />
+      <Composition id="C1-TwentyAds" component={C1TwentyAds} durationInFrames={C1_END} fps={30} width={1080} height={1920} />
+      <Composition id="C2-FirstThreeSeconds" component={C2FirstThreeSeconds} durationInFrames={C2_END} fps={30} width={1080} height={1920} />
       <Composition id="RoadmapSample" component={RoadmapSample} durationInFrames={120} fps={30} width={1080} height={1920} />
       <Composition id="TigerTearSample" component={TigerTearSample} durationInFrames={180} fps={30} width={1080} height={1920} />
       <Composition id="CardFanSample" component={CardFanSample} durationInFrames={120} fps={30} width={1080} height={1920} />

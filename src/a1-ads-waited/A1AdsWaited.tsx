@@ -11,14 +11,14 @@ export type A1Props = { accent: string };
 export const A1_GOLD = "#CFA54E";
 export const A1_LIME = "#C6FF3D";
 
-const RED = "#F2464E";
-const INK = "#070907";
-const WHITE = "#F4F2EC";
-const GREY = "#8D9089";
+export const RED = "#F2464E";
+export const INK = "#070907";
+export const WHITE = "#F4F2EC";
+export const GREY = "#8D9089";
 const f = (i: number) => Math.round((WORDS[i].startMs * 30) / 1000); // frame a word starts
 const fe = (i: number) => Math.round((WORDS[i].endMs * 30) / 1000);
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const rgb = (hex: string) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)).join(",");
+export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+export const rgb = (hex: string) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)).join(",");
 
 // word anchors (indexes into WORDS)
 const W = { thirty: 3, two: 9, turn: 15, hold: 19, when: 21, the: 34, they: 38, waited: 40, lead: 41, in: 45, at914: 47,
@@ -28,7 +28,7 @@ export const A1_END = fe(W.call) + 50;
 const END_AT = f(W.thats);
 
 // ---------- ground ----------
-const Ground: React.FC<{ accent: string; lift: number }> = ({ accent, lift }) => {
+export const Ground: React.FC<{ accent: string; lift: number }> = ({ accent, lift }) => {
   const frame = useCurrentFrame();
   const a = rgb(accent);
   return (
@@ -50,7 +50,7 @@ const Ground: React.FC<{ accent: string; lift: number }> = ({ accent, lift }) =>
 };
 
 // ---------- pieces ----------
-const Glow: React.FC<{ accent: string; x: number; y: number; w: number; h: number; s?: number; r?: number; hot?: number; color?: string; style?: React.CSSProperties; children?: React.ReactNode }> = ({
+export const Glow: React.FC<{ accent: string; x: number; y: number; w: number; h: number; s?: number; r?: number; hot?: number; color?: string; style?: React.CSSProperties; children?: React.ReactNode }> = ({
   accent, x, y, w, h, s = 1, r = 34, hot = 0.5, color, style, children,
 }) => {
   const a = rgb(color ?? accent);
@@ -64,10 +64,10 @@ const Glow: React.FC<{ accent: string; x: number; y: number; w: number; h: numbe
   );
 };
 
-const pop = (frame: number, at: number, fps: number, damping = 14) => (frame < at ? 0 : spring({ frame: frame - at, fps, config: { damping, stiffness: 170 } }));
-const out = (frame: number, at: number, d = 10) => interpolate(frame, [at, at + d], [1, 0], clamp);
+export const pop = (frame: number, at: number, fps: number, damping = 14) => (frame < at ? 0 : spring({ frame: frame - at, fps, config: { damping, stiffness: 170 } }));
+export const out = (frame: number, at: number, d = 10) => interpolate(frame, [at, at + d], [1, 0], clamp);
 
-const Big: React.FC<{ children: React.ReactNode; size: number; color?: string; style?: React.CSSProperties }> = ({ children, size, color = WHITE, style }) => (
+export const Big: React.FC<{ children: React.ReactNode; size: number; color?: string; style?: React.CSSProperties }> = ({ children, size, color = WHITE, style }) => (
   <div style={{ fontFamily: DU_FONT.display, fontWeight: 850, fontStretch: "125%", fontSize: size, lineHeight: 1, color, textAlign: "center", ...style }}>{children}</div>
 );
 
@@ -151,7 +151,7 @@ const LeadList: React.FC<{ accent: string }> = ({ accent }) => {
 };
 
 // A phone with chat bubbles (scenes 4-5 the slow way, scene 6 the fix)
-const Bubble: React.FC<{ side: "in" | "out"; time: string; s: number; color: string; hot?: number; children?: React.ReactNode; style?: React.CSSProperties }> = ({ side, time, s, color, hot = 0, children, style }) => (
+export const Bubble: React.FC<{ side: "in" | "out"; time: string; s: number; color: string; hot?: number; children?: React.ReactNode; style?: React.CSSProperties }> = ({ side, time, s, color, hot = 0, children, style }) => (
   <div style={{ alignSelf: side === "in" ? "flex-start" : "flex-end", width: 420, borderRadius: 34, padding: "26px 30px", boxSizing: "border-box",
     background: side === "in" ? "#1E211D" : `rgba(${rgb(color)},0.16)`, border: `2px solid rgba(${rgb(color)},${0.3 + 0.5 * hot})`,
     boxShadow: `0 0 ${20 + 50 * hot}px rgba(${rgb(color)},${0.15 + 0.4 * hot})`, transform: `scale(${s})`, opacity: Math.min(1, s * 1.6),
@@ -166,7 +166,7 @@ const Bubble: React.FC<{ side: "in" | "out"; time: string; s: number; color: str
   </div>
 );
 
-const Phone: React.FC<{ s: number; x?: number; children: React.ReactNode; accent: string }> = ({ s, x = 0, children, accent }) => (
+export const Phone: React.FC<{ s: number; x?: number; children: React.ReactNode; accent: string }> = ({ s, x = 0, children, accent }) => (
   <div style={{ position: "absolute", left: 170 + x, top: 250, width: 740, height: 1080, borderRadius: 80, boxSizing: "border-box", padding: "110px 50px 60px",
     background: "linear-gradient(170deg, #151814 0%, #0B0D0B 100%)", border: "3px solid rgba(255,255,255,0.12)",
     boxShadow: `0 0 70px rgba(${rgb(accent)},0.18), 0 50px 120px rgba(0,0,0,0.7)`, transform: `translateY(${(1 - s) * 500}px) scale(${0.85 + 0.15 * s})`,
@@ -176,7 +176,7 @@ const Phone: React.FC<{ s: number; x?: number; children: React.ReactNode; accent
   </div>
 );
 
-const Clock: React.FC<{ p: number; color: string }> = ({ p, color }) => {
+export const Clock: React.FC<{ p: number; color: string }> = ({ p, color }) => {
   // 9:14 PM -> 11:52 AM next day = 14 h 38 min
   const mins = 21 * 60 + 14 + p * (14 * 60 + 38);
   const hr = ((mins / 60) % 12) * 30;

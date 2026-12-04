@@ -173,7 +173,7 @@ export const C2FirstThreeSeconds: React.FC = () => (
     <Title at={f(W.we)} out={fe(W.withE) - 6} words={[{ t: "Tested" }, { t: "every", box: true }, { t: "week" }]} />
     <EndCardPaper at={fe(W.withE)} linkAt={f(W.link)} />
     <PaperCaptions chunks={CHUNKS} until={fe(W.withE)} />
-    <Audio src={staticFile("recordings/c2-first-3-seconds.m4a")} volume={0.8} />
+    <Audio src={staticFile("recordings/c2-first-3-seconds.fixed.m4a")} volume={0.8} />
     <SfxTrack cues={CUES.map((c) => ({ ...c, v: (c.v ?? 1) * 0.7 }))} />
   </Paper>
 );

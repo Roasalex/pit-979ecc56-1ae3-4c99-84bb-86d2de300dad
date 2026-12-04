@@ -382,7 +382,7 @@ export const A1AdsWaited: React.FC<A1Props> = ({ accent }) => {
       <FastReply accent={accent} />
       <EndCard accent={accent} />
       <Captions accent={accent} />
-      <Audio src={staticFile("recordings/a1-ads-waited.m4a")} volume={0.8} />
+      <Audio src={staticFile("recordings/a1-ads-waited.fixed.m4a")} volume={0.8} />
       <SfxTrack cues={CUES.map((c) => ({ ...c, v: (c.v ?? 1) * 0.7 }))} />
     </AbsoluteFill>
   );

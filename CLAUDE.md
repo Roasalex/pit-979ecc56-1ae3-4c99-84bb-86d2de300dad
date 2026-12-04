@@ -13,6 +13,7 @@ to this project.
 | `public/screen-recordings/` | Screen captures (always muted in the edit) |
 | `public/images/` | Stills, screenshots, logos |
 | `public/sound pack/`, `public/music pack/` | The creator's sound effects and music. Use the original files; trim and level in code |
+| `public/sfx-library/` | 109 CC0 sound effects (committed; licences in its `LICENSES.md`). Fallback when the sound pack isn't here (skill: `references/sfx-library.md`) |
 | `brand/<brand>/BRAND.md` + `theme.tsx` | The creator's own brand sheet(s) (Elevate first). Where the skill says `brand/BRAND.md`, use this. None yet: offer to set one up before the first edit (skill: `references/brand-sheet.md`) |
 | `styles/<style>/STYLE.md` + `theme.tsx` | **Editing styles the creator wants copied**, measured from reels they like (not their brand). Borrow pacing, caption treatment, layouts and motifs; recolour in the creator's brand; never reuse the other creator's name, logo, tagline or CTA |
 | `src/style-samples/` | Sample-frame compositions (`StyleSamples-<Style>`, `RoadmapSample`) |
@@ -43,7 +44,8 @@ node scripts/transcribe.mjs public/recordings/<video>.mp4
   every cut, transcribe the raw file and the cut and diff the words; they must match before anything is anchored.
 - `<video>.cuts.json` → `joinFrames` lists every jump cut on the new timeline. Use them as the take's
   cuts in the skill's step 3 (scene detection misses jump cuts on the same framing), and punch in on them.
-- Retakes: read the transcript for repeated sentences or false starts, tell the creator which ones you'd
+- Retakes: read the transcript for repeated sentences or false starts (method: the skill's
+  `references/take-selection.md`), tell the creator which ones you'd
   remove, and cut them out of the cut take with ffmpeg before anchoring anything to words.
   Removing anything after transcription means re-transcribing (the skill: never re-transcribe an
   unchanged file; this file *has* changed).

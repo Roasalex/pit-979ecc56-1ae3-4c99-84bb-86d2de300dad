@@ -8,6 +8,8 @@ build
 public/**/*
 !public/**/
 !public/**/.gitkeep
+# CC0 sound library (small, licensed for redistribution)
+!public/sfx-library/**
 out/*
 !out/.gitkeep
 hyperframes/*

@@ -2,7 +2,7 @@
 // already recoloured in Elevate's palette. Headline font: Archivo at expanded width (self-hosted variable font), the closest
 // free match to the reel's wide heavy grotesk. UI text inside the cards: Inter (Elevate's font).
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import archivoWdth from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2";
 import { EL, EL_FONT } from "../../brand/elevate/theme";
@@ -148,6 +148,38 @@ export const EndCardDU: React.FC<{ at: number; keyword?: string; site?: string }
  *  Files from scripts/make_sfx.py (public/sfx); swap `f` for a sound-pack file when the creator's pack is present. */
 export type Sfx = { at: number; f: "whoosh-in" | "whoosh-out" | "hit" | "tick" | "shimmer"; v?: number };
 export const SFX_LEAD: Record<Sfx["f"], number> = { "whoosh-in": 11, "whoosh-out": 1, hit: 0, tick: 0, shimmer: 6 };
+
+/** Real recordings for each cue role from the CC0 library (public/sfx-library), rotated so repeats don't machine-gun.
+ *  lead = frames from file start to its peak (scripts/sfx_index.py); gain matches them to the synthesized set's levels
+ *  (library files are peak-normalised to -3 dBFS). */
+export const SFX_REAL: Record<Sfx["f"], { files: string[]; lead: number; gain: number }> = {
+  "whoosh-in": { files: ["whoosh/fs830856.ogg", "whoosh/fs-127197-fast-simple-chop-5-aif.ogg"], lead: 3, gain: 0.7 },
+  "whoosh-out": { files: ["whoosh/fs810485.ogg", "whoosh/fs-683101-quick-woosh.ogg"], lead: 1, gain: 0.7 },
+  hit: { files: ["impact/kenney-impact-impactpunch-heavy-000.ogg", "impact/kenney-impact-impactpunch-heavy-001.ogg"], lead: 1, gain: 0.9 },
+  tick: { files: ["tick/fs528561.ogg", "tick/fs721514.ogg", "kit/tick.ogg"], lead: 0, gain: 0.45 },
+  shimmer: { files: ["ding/fs-571513-soft-notifications-bell-ding-d.ogg"], lead: 5, gain: 0.5 },
+};
+
+/** Plays a cue list. source "library" = real CC0 recordings (default), "synth" = scripts/make_sfx.py's public/sfx. */
+export const SfxTrack: React.FC<{ cues: Sfx[]; source?: "library" | "synth" }> = ({ cues, source = "library" }) => {
+  const seen: Partial<Record<Sfx["f"], number>> = {};
+  return (
+    <>
+      {cues.map((c, i) => {
+        const n = (seen[c.f] = (seen[c.f] ?? -1) + 1);
+        const real = SFX_REAL[c.f];
+        const lib = source === "library";
+        const from = Math.max(0, c.at - (lib ? real.lead : SFX_LEAD[c.f]));
+        const src = lib ? `sfx-library/${real.files[n % real.files.length]}` : `sfx/${c.f}.wav`;
+        return (
+          <Sequence key={i} from={from} durationInFrames={lib && c.f === "shimmer" ? 45 : 60}>
+            <Audio src={staticFile(src)} volume={Math.min(1, (c.v ?? 1) * (lib ? real.gain : 1))} />
+          </Sequence>
+        );
+      })}
+    </>
+  );
+};
 
 /** A glossy UI card floating in 3D: perspective tilt, slow drift, depth-of-field blur, soft contact shadow. */
 export const Card3D: React.FC<{ x: number; y: number; w: number; h: number; rx?: number; ry?: number; rz?: number; blur?: number; at?: number; children?: React.ReactNode; style?: React.CSSProperties }> = ({

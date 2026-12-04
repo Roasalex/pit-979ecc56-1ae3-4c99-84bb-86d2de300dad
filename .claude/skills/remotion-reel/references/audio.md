@@ -37,6 +37,9 @@ gain = 10 ** ((targetDb - measuredMeanDb) / 20)
 
 ## Sound effects
 
+The creator's `sound pack/` first; when it isn't on the machine or lacks a sound, use the CC0 library in
+`public/sfx-library/` (`references/sfx-library.md`).
+
 Every sound file carries silence before its hit. Fire each cue early by that
 file's own lead so the hit lands on the frame:
 

@@ -1,8 +1,8 @@
 // Sample frames for the "depth-ui" style (styles/depth-ui), in Elevate's palette, using lines from the Day 5 script so
 // nothing on screen is invented: the problem beat (red) turns into the payoff beat (gold).
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate } from "remotion";
-import { Card3D, DU, DU_FONT, EndCardDU, FLY_LAND, Kinetic, LOGO_BUILD, LOGO_CLICK, SFX_LEAD, Slot, Stage, type Sfx, type SlotState } from "../../styles/depth-ui/theme";
+import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
+import { Card3D, DU, DU_FONT, EndCardDU, FLY_LAND, Kinetic, LOGO_BUILD, LOGO_CLICK, SfxTrack, Slot, Stage, type Sfx, type SlotState } from "../../styles/depth-ui/theme";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const TIMES = ["9:00 AM", "12:00 PM", "3:00 PM"];
@@ -58,14 +58,7 @@ const CUES: Sfx[] = [
 
 export const DepthUISample: React.FC = () => (
   <Stage glow="red" glowTo="gold" mixAt={TURN}>
-    {CUES.map((c, i) => {
-      const from = Math.max(0, c.at - SFX_LEAD[c.f]);
-      return (
-        <Sequence key={i} from={from} durationInFrames={60}>
-          <Audio src={staticFile(`sfx/${c.f}.wav`)} volume={c.v ?? 1} />
-        </Sequence>
-      );
-    })}
+    <SfxTrack cues={CUES} />
     <AbsoluteFill style={{ opacity: interpolate(useCurrentFrame(), [END - 8, END], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
       filter: `blur(${interpolate(useCurrentFrame(), [END - 8, END], [0, 18], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)` }}>
       {/* a second card behind, out of focus, for depth */}

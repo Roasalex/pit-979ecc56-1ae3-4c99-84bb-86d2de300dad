@@ -52,7 +52,8 @@ blur; at `out` the lines accelerate off the opposite side. The first line lands 
 Every visual event gets a sound, kept low and short (the voice-over stays on top):
 whoosh-in as a headline or card enters, hit as a headline lands, whoosh-out as it leaves, tick per calendar slot that
 flips, shimmer when the glow turns to the payoff colour. `scripts/make_sfx.py` synthesizes these into `public/sfx/`
-(the creator's own sound pack isn't in git); swap in sound-pack files on the editing machine. Fire each cue early by
+(the creator's own sound pack isn't in git). Prefer real recordings: the sound pack on the editing machine, else the CC0
+library in `public/sfx-library/` (short whooshes, Kenney impacts, ticks, glitch for a no-show). Fire each cue early by
 `SFX_LEAD` so the peak lands on the frame. Higgsfield isn't used for this style (the creator's call).
 
 ## Props (the reel's, to rebuild in Elevate's world)

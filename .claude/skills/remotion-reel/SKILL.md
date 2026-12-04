@@ -125,6 +125,9 @@ See the references for the detailed conventions:
 - `references/captions.md` — caption style, chunking, and the re-timing method
 - `references/screen-recordings.md` — the camera engine and its traps
 - `references/audio.md` — music beds, sound effects, and verification
+- `references/sfx-library.md` — the bundled CC0 sound library (`public/sfx-library/`): which category fits which
+  cue, measured leads (`scripts/sfx_index.py`), density, levels, the final loudness and mono check
+- `references/take-selection.md` — picking one take per sentence when a line was recorded more than once
 - `references/background-removal.md` — graphics *behind* the speaker (optional)
 - `references/split-screen-from-full-frame.md` — turn a full-screen take into the split format in code
 - `references/text-hook.md` — the on-screen text hook (shared `TextHook` component, three

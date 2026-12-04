@@ -13,6 +13,7 @@ to this project.
 | `public/screen-recordings/` | Screen captures (always muted in the edit) |
 | `public/images/` | Stills, screenshots, logos |
 | `public/sound pack/`, `public/music pack/` | The creator's sound effects and music. Use the original files; trim and level in code |
+| `public/sfx-cc0/` | 109 CC0 sound effects (kept in git; sources in its `manifest.json`). Only for cues the creator's own pack doesn't cover. Rules: skill `references/third-party-tools.md` |
 | `brand/<brand>/BRAND.md` + `theme.tsx` | The creator's own brand sheet(s) (Elevate first). Where the skill says `brand/BRAND.md`, use this. None yet: offer to set one up before the first edit (skill: `references/brand-sheet.md`) |
 | `styles/<style>/STYLE.md` + `theme.tsx` | **Editing styles the creator wants copied**, measured from reels they like (not their brand). Borrow pacing, caption treatment, layouts and motifs; recolour in the creator's brand; never reuse the other creator's name, logo, tagline or CTA |
 | `src/style-samples/` | Sample-frame compositions (`StyleSamples-<Style>`, `RoadmapSample`) |

@@ -125,6 +125,7 @@ See the references for the detailed conventions:
 - `references/captions.md` — caption style, chunking, and the re-timing method
 - `references/screen-recordings.md` — the camera engine and its traps
 - `references/audio.md` — music beds, sound effects, and verification
+- `references/third-party-tools.md` — CC0 SFX library (`public/sfx-cc0/`) with cue/timing rules, audio checks, take selection and exact word timing learned from four outside tools
 - `references/background-removal.md` — graphics *behind* the speaker (optional)
 - `references/split-screen-from-full-frame.md` — turn a full-screen take into the split format in code
 - `references/text-hook.md` — the on-screen text hook (shared `TextHook` component, three

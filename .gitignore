@@ -8,6 +8,8 @@ build
 public/**/*
 !public/**/
 !public/**/.gitkeep
+# CC0 sound-effects library (Barty-Bart/motion-graphics, see public/sfx-cc0/LICENSES.md): small, licensed, kept in git
+!public/sfx-cc0/**
 out/*
 !out/.gitkeep
 hyperframes/*

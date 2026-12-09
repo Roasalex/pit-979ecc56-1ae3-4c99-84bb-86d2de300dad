@@ -27,8 +27,6 @@ for n, (what, length, say, tip) in enumerate(shots, 1):
         if words > limit:
             problems.append(f'Shot {n}: {label} has {words} words (max {limit}): "{value}"')
     if not what.strip(): problems.append(f'Shot {n}: the shot description is empty.')
-    if not length.strip(): problems.append(f'Shot {n}: the length is empty.')
-    if not tip.strip(): problems.append(f'Shot {n}: the tip is empty.')
     for value in (what, length, say, tip):
         if not all(32 <= ord(c) < 127 for c in value):
             problems.append(f'Shot {n}: use plain characters only (no curly quotes or emoji): "{value}"')

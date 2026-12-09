@@ -3,15 +3,45 @@
 // =====================================================================
 //  SHOT LIST  -  paste your shoot here, one shot(...) per line.
 //
-//  shot("What the shot is (6 words max)", "How long", "Line to say (12 words max, or empty)", "Tip (8 words max)"),
+//  shot("What the shot is (6 words max)", "5 sec", "Line to say (12 words max)", "Tip (8 words max)"),
 //
-//  Use "" when a shot has no line to say. Keep the quotes and the comma at the end.
+//  Use "" for anything a shot does not have (no length, no line, no tip). Keep the quotes and the comma at the end.
 //  The packager refuses to build if a line breaks the word limits.
 // =====================================================================
 const SHOTS: &[Shot] = &[
-    shot("Wide of the bay, slow push", "5 sec", "", "Keep the horizon level"),
-    shot("Talking head, window light", "8 sec", "Here is the one thing I would change first.", "Eyes on the lens, not screen"),
-    shot("Close-up: hands typing on laptop", "3 sec", "", "Lock exposure before you roll"),
+    shot("Check: car or small SUV?", "", "", "Truck: '$350' line, no ticket ad"),
+    shot("Get today's ticket from Jared", "", "", "Retail $299 job, not dealer car"),
+    shot("Dealer car before, if allowed", "5 sec", "", "Only with Jennifer's OK, no plate"),
+    shot("Film roll being cut", "10 sec", "", "Close, steady, nobody talks"),
+    shot("Squeegee on a side window", "10 sec", "", "6 inches away, 3 passes"),
+    shot("Heat gun on back glass", "10 sec", "", "Close on film shrinking flat"),
+    shot("Through finished glass at seats", "5 sec", "", "From outside, seats clear"),
+    shot("Wide: Jared, car, sign", "5 sec", "", "All three in one frame"),
+    shot("Car rolls out, dark glass", "5 sec", "", "Low angle, 3 takes, plate out"),
+    shot("Finished car, slow side pass", "6 sec", "", "Low and slow, ending shot"),
+    shot("Jared beside car: hook", "4 sec", "Just drove a new car home? Do this before winter's over.", "3 takes, punchy"),
+    shot("Jared, hand on glass", "4 sec", "Low winter sun comes in sideways.", "Points at the window"),
+    shot("Jared, hand on glass", "4 sec", "And anyone in the parking lot can see right in.", "Same spot as 12"),
+    shot("Jared beside car", "4 sec", "Ceramic film, cut for your exact windows.", ""),
+    shot("Jared beside car", "4 sec", "Done here in our shop in about an hour and a half.", ""),
+    shot("Jared at open door", "4 sec", "All five side and back windows, two ninety-nine.", "Clear on 'two ninety-nine'"),
+    shot("Jared at open door", "3 sec", "Lifetime warranty on the film.", ""),
+    shot("Wide: Jared, car, sign", "4 sec", "We've tinted over thirty-one hundred cars in four years.", "Slow on the number"),
+    shot("Jared to camera", "4 sec", "Tap Send Message, tell me your car, I'll send you your price.", "Ending for the Messenger ad"),
+    shot("Jared to camera", "4 sec", "Tap Get Quote, tell us your car, we text you your price.", "Ending for the form ads"),
+    shot("Jared leaning on car", "3 sec", "How is your car still not tinted?", "3 takes, eyes on lens"),
+    shot("Jared to camera", "4 sec", "Most people think tint means losing a whole day.", ""),
+    shot("Jared to camera", "3 sec", "This one took about an hour and a half.", "Only if true for this car"),
+    shot("Ticket in hand, then hood", "5 sec", "Here's the whole ticket.", "Steady, name covered"),
+    shot("Jared opens door, looks through", "5 sec", "", "Editor reuses lines 17 + 18"),
+    shot("Every car done today", "3 sec", "", "3 sec each, low corner, plates out"),
+    shot("Jared walks into frame", "3 sec", "Every car we tinted in Aurora today. Let's go.", "2 takes. Under 3 cars: 'in our bay'"),
+    shot("Jared names each car", "3 sec", "This [car], ceramic, all five.", "Truck: 'Trucks are priced by size.'"),
+    shot("Jared at bench, film roll", "4 sec", "Same ceramic film on every one. Lifetime warranty on the film.", ""),
+    shot("Jared to camera", "5 sec", "Cars and small SUVs: two ninety-nine, all five side and back windows.", "Then ending 20"),
+    shot("Still: car side-on", "", "", "Dark glass, good light, no plate"),
+    shot("Still: Jared, car, sign", "", "", "Sign readable behind him"),
+    shot("Dealer car after, same spot", "5 sec", "", "Same angle as shot 3"),
 ];
 // =====================================================================
 //  Nothing below needs changing for a new shoot.
@@ -145,7 +175,7 @@ unsafe fn render() {
             check_mark(x + 10, 41, 0);
             put(x + 46, 38, 70, 34, 0, F24, 0, b"Done");
         }
-        put(LEFT + 300, 32, WIDTH - 300, 48, 15, F40, 2, s.length.as_bytes());
+        if !s.length.is_empty() { put(LEFT + 300, 32, WIDTH - 300, 48, 15, F40, 2, s.length.as_bytes()); }
         // Line 2: the shot.
         let mut y = 100;
         y += block(y, 15, &[(F40, 40), (F32, 32)], 1, s.what.as_bytes()) + 16;
@@ -156,6 +186,7 @@ unsafe fn render() {
             y += block(y, 15, &[(F32, 32), (F24, 24)], 2, &q[..k]) + 16;
         }
         // Line 5: one tip.
+        if s.tip.is_empty() { content::cursor(612, 440, false); present(); return; }
         let mut tip = [0u8; 120]; let mut k = 0;
         for c in b"Tip: ".iter().chain(s.tip.as_bytes()) { if k < tip.len() { tip[k] = *c; k += 1; } }
         if y < 330 { y = 330; }

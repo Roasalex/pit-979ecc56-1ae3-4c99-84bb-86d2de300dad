@@ -49,6 +49,25 @@ node scripts/transcribe.mjs public/recordings/<video>.mp4
   Removing anything after transcription means re-transcribing (the skill: never re-transcribe an
   unchanged file; this file *has* changed).
 
+## Word timings: WhisperX first, whisper.cpp as fallback
+
+Use WhisperX (forced alignment, tighter word edges) for the words.json of any take with captions, and always for
+Spanish. It writes the same `[{ text, startMs, endMs }]` file as `scripts/transcribe.mjs`, so nothing downstream changes.
+It lives in its own venv, `~/.venvs/whisperx` (Python 3.10–3.13, CPU, int8). Pass the language explicitly:
+
+```bash
+~/.venvs/whisperx/bin/python scripts/transcribe_whisperx.py public/recordings/<video>.mp4 --lang en
+~/.venvs/whisperx/bin/python scripts/transcribe_whisperx.py public/recordings/<video>.mp4 --lang es
+```
+
+- Alignment models are pinned to Hugging Face (`facebook/wav2vec2-base-960h`, `jonatasgrosman/wav2vec2-large-xlsr-53-spanish`).
+  Words it can't align (bare numbers, symbols) are timed from their neighbours and listed on stderr: check those.
+- In a cloud session the venv isn't there and the Xet host is blocked: install with `pip install whisperx` into the same
+  path, set `HF_HUB_DISABLE_XET=1`, and put NLTK's `punkt_tab` in `~/nltk_data/tokenizers/`. If that isn't possible,
+  or WhisperX fails, fall back to whisper.cpp (`node scripts/transcribe.mjs`; for Spanish prefix it with
+  `WHISPER_LANG=es WHISPER_MODEL=bin/whisper.cpp/models/ggml-small.bin`).
+- Same rule as whisper.cpp: never re-run on an unchanged file once beats are anchored to its words.
+
 ## Motion effects on a face-to-camera clip
 
 The creator's effect prompts (`prompts/motion-effect-prompts.md`, PROMPT 0-12) run through the `motion-fx` skill

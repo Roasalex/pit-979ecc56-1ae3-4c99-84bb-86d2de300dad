@@ -66,7 +66,26 @@ It lives in its own venv, `~/.venvs/whisperx` (Python 3.10–3.13, CPU, int8). P
   path, set `HF_HUB_DISABLE_XET=1`, and put NLTK's `punkt_tab` in `~/nltk_data/tokenizers/`. If that isn't possible,
   or WhisperX fails, fall back to whisper.cpp (`node scripts/transcribe.mjs`; for Spanish prefix it with
   `WHISPER_LANG=es WHISPER_MODEL=bin/whisper.cpp/models/ggml-small.bin`).
+- On the creator's Mac (installed Dec 17, Python 3.12 via `~/.local/bin/uv`): the venv is `~/.venvs/whisperx` and a copy
+  of the wrapper is `~/.venvs/whisperx/transcribe_whisperx.py` (it also prints a word/start/end table). Tested on a 10s
+  English ad and a 28s Spanish ad. Write test output to `/tmp`, never next to the creator's files.
+- WhisperX only hears speech. To *see* a video, extract frames with ffmpeg; downloading other people's reels needs a
+  separate tool that isn't installed.
 - Same rule as whisper.cpp: never re-run on an unchanged file once beats are anchored to its words.
+
+## Finished edits go to the client's Google Drive
+
+Every finished edit gets uploaded to its client's folder, without being asked:
+Google Drive › **Clients Elevate (Content+documents)** › `<business name>` › **02 Edited Videos** › a new batch folder
+named `Mon DD — what it is` (no year, e.g. `Dec 17 — Don Ritchie ads V1–V8`).
+
+- Follow that Drive folder's "READ ME — how every client folder is organized": raw footage goes in `01 Raw Content`,
+  edits in `02`, picture ads in `03`; never mix raw and edited, never rename camera files (`IMG_`, `VID_`).
+- Find the client folder by business name. If there's no clear match (or two), ask; don't create a new client folder.
+- After uploading, list the folder to confirm every file arrived, and give the creator the link. If an upload fails
+  (file too big for the connector), say so and give the link so they can drag it in through drive.google.com.
+- Delete local copies only after they're confirmed in Drive and the creator says to. Don't copy large files into the
+  Google Drive folder in Finder: the Mac keeps local copies there and the disk fills up.
 
 ## Motion effects on a face-to-camera clip
 

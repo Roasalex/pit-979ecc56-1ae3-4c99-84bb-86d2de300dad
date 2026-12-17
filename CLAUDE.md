@@ -69,6 +69,8 @@ It lives in its own venv, `~/.venvs/whisperx` (Python 3.10–3.13, CPU, int8). P
 - On the creator's Mac (installed Dec 17, Python 3.12 via `~/.local/bin/uv`): the venv is `~/.venvs/whisperx` and a copy
   of the wrapper is `~/.venvs/whisperx/transcribe_whisperx.py` (it also prints a word/start/end table). Tested on a 10s
   English ad and a 28s Spanish ad. Write test output to `/tmp`, never next to the creator's files.
+  The `libtorchcodec` / `libavutil.56.dylib` "no such file" traceback it prints first is a harmless warning (audio goes
+  through ffmpeg instead); success is the `N words -> …` line. Don't switch tools or reinstall over it.
 - WhisperX only hears speech. To *see* a video, extract frames with ffmpeg; downloading other people's reels needs a
   separate tool that isn't installed.
 - Same rule as whisper.cpp: never re-run on an unchanged file once beats are anchored to its words.
